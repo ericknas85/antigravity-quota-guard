@@ -12,6 +12,17 @@ Monitor em tempo real de **cotas de 5 horas e semanais, HUD com sparkline de con
 
 Construido 100% sobre o comando oficial `agy usage --json` com **zero dependencias externas em Python**.
 
+<p align="center">
+  <img src="assets/hud-preview.png" alt="Previa ao vivo do Antigravity Quota Guard HUD" width="760" />
+</p>
+
+<details>
+<summary>Ver modo compacto lateral (sidebar 380px)</summary>
+<p align="center">
+  <img src="assets/hud-sidebar.png" alt="Antigravity Quota Guard Modo Sidebar Compacto" width="360" />
+</p>
+</details>
+
 ---
 
 ## Por Que Este Projeto Existe

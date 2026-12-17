@@ -12,6 +12,17 @@ Real-time **5-hour and weekly quota monitor, burn-rate sparkline HUD, ETA-to-zer
 
 Built 100% on top of the official `agy usage --json` CLI with **zero external Python runtime dependencies**.
 
+<p align="center">
+  <img src="assets/hud-preview.png" alt="Antigravity Quota Guard Live HUD Preview" width="760" />
+</p>
+
+<details>
+<summary>View compact 380px side-pane / sidebar mode</summary>
+<p align="center">
+  <img src="assets/hud-sidebar.png" alt="Antigravity Quota Guard Compact Sidebar Mode" width="360" />
+</p>
+</details>
+
 ---
 
 ## Why This Exists
