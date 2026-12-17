@@ -1,0 +1,8 @@
+{
+  "name": "antigravity-quota-guard",
+  "version": "1.0.0",
+  "description": "Real-time 5-hour and weekly quota monitor, burn-rate sparkline HUD, and pre-flight token estimator for Google Antigravity powered by official `agy usage --json`.",
+  "author": "Erick Nascimento",
+  "homepage": "https://github.com/ericknas85/antigravity-quota-guard",
+  "logo": "assets/logo.svg"
+}

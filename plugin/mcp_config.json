@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "quota_guard": {
+      "command": "python",
+      "args": ["${PLUGIN_ROOT}/bin/mcp_server.py", "--data-dir", "${PLUGIN_DATA}"]
+    }
+  }
+}
