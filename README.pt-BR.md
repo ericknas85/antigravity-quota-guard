@@ -39,6 +39,7 @@ Reproduzido localmente sem dependencias via `python scripts/benchmark.py` sobre 
 **Ressalvas honestas:**
 - Os tokens brutos sem cache sao medidos diretamente do log de eventos das sessoes.
 - Os percentuais da janela de 5h sao rotulados como **estimativas** (base de referencia de 1,5M tokens).
+- Duas premissas de modelagem entram na conta do benchmark, e as duas são escolhas, não medições: agir sobre um aviso de leitura lixo é modelado como corte de cerca de 85% dos tokens daquela leitura (outline ou intervalo de linhas em vez do arquivo inteiro), e o contexto depois do `/compact` é modelado em cerca de 22% do tamanho anterior à compactação.
 - Como o Quota Radar atua no modo **aviso primeiro (sem bloqueio por padrao)**, a economia real depende de agir sobre os alertas (ler por faixa/outline e rodar `/compact` antes de um cold restart).
 
 ---
