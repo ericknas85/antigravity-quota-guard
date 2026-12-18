@@ -39,6 +39,7 @@ Reproduced locally with zero dependencies via `python scripts/benchmark.py` agai
 **Honest caveats:**
 - Raw uncached tokens are measured directly from the session event log.
 - 5h window percentages are labeled **estimates** based on a 1.5M-token reference window.
+- Two modeling assumptions sit inside the benchmark math, and both are choices, not measurements: acting on a junk-read warning is modeled as cutting about 85% of that read's tokens (outline or line range instead of the whole file), and a post-`/compact` context is modeled at about 22% of its pre-compact size.
 - Because Quota Radar is **warn-first (never blocking by default)**, real-world savings depend on acting on the warnings (using outline/range reads and running `/compact` before a cold restart).
 
 ---
