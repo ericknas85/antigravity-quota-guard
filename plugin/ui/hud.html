@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Antigravity Quota Guard | Native HUD</title>
+  <title>ANTIGRAVITY QUOTA RADAR | Native HUD</title>
   <style>
     :root {
       --bg: var(--color-background-primary, #0b0e14);
@@ -89,7 +89,7 @@
       <div class="brand">
         <span id="overall-dot" class="pulse-dot"></span>
         <div>
-          <div class="brand-title">ANTIGRAVITY QUOTA GUARD</div>
+          <div class="brand-title">ANTIGRAVITY QUOTA RADAR</div>
           <div id="last-sync" class="brand-sub">Connecting...</div>
         </div>
       </div>
@@ -256,7 +256,7 @@ container holding the app. Specify either width or maxWidth, and either height o
       `,h.appendChild(g)}i.appendChild(h)}let c=document.getElementById("burn-list");c.innerHTML="";let l=e.diff;if(l){document.getElementById("burn-meta").textContent=`${X("baseline")}: ${l.baseline_saved_at_local||"--"}`;let d=(l.deltas||[]).filter(h=>h.delta_pct!==0);if(d.length===0)c.innerHTML=`<div class="burn-row"><span class="delta-zero">${X("noBurn")}</span></div>`;else for(let h of d){let f=h.delta_pct<0?"delta-neg":"delta-pos",g=h.delta_pct>0?"+":"",b=h.estimated_similar_runs_left!==null?` (~${h.estimated_similar_runs_left} ${X("runsLeft")})`:"",T=document.createElement("div");T.className="burn-row",T.innerHTML=`
           <span>${h.group} (${h.window})</span>
           <span class="${f}">${h.before_pct.toFixed(1)}% -> ${h.after_pct.toFixed(1)}% (${g}${h.delta_pct.toFixed(1)}%)${b}</span>
-        `,c.appendChild(T)}}let m=document.getElementById("rec-list");m.innerHTML="";for(let d of e.recommendations||[]){let h=document.createElement("div");h.className="rec-item",h.textContent=d,m.appendChild(h)}}function fz(){let e=Date.now();document.querySelectorAll(".countdown[data-reset-utc]").forEach(t=>{let n=t.getAttribute("data-reset-utc");if(!n)return;let r=Date.parse(n);if(Number.isNaN(r))return;let o=Math.max(0,Math.floor((r-e)/1e3));t.textContent=`${X("resetsIn")} ${Qf(o)}`})}async function gz(){let e=new Ea({name:"Antigravity Quota Guard",version:"1.0.0"},{});e.ontoolresult=i=>{i&&i.structuredContent&&qn(i.structuredContent)},e.onhostcontextchanged=i=>{i&&i.theme&&ju(i.theme),i&&i.styles&&i.styles.variables&&Du(i.styles.variables)},await e.connect();let t=e.getHostContext();t&&t.theme&&ju(t.theme),t&&t.styles&&t.styles.variables&&Du(t.styles.variables);async function n(){try{let i=await e.callServerTool({name:"get_quota_status",arguments:{}});i&&i.structuredContent&&qn(i.structuredContent)}catch(i){qn({error:String(i)})}}async function r(){try{let i=await e.callServerTool({name:"reset_quota_baseline",arguments:{}});i&&i.structuredContent&&qn(i.structuredContent)}catch(i){qn({error:String(i)})}}async function o(){let i=document.getElementById("est-input").value||"",c=parseInt(document.getElementById("est-agents").value,10)||1,l=parseInt(document.getElementById("est-turns").value,10)||4,m=document.getElementById("est-result");try{let d=await e.callServerTool({name:"estimate_task_tokens",arguments:{text:i,subagents:c,turns:l}}),h=d&&d.structuredContent;if(!h)return;m.style.display="block",m.innerHTML=`
+        `,c.appendChild(T)}}let m=document.getElementById("rec-list");m.innerHTML="";for(let d of e.recommendations||[]){let h=document.createElement("div");h.className="rec-item",h.textContent=d,m.appendChild(h)}}function fz(){let e=Date.now();document.querySelectorAll(".countdown[data-reset-utc]").forEach(t=>{let n=t.getAttribute("data-reset-utc");if(!n)return;let r=Date.parse(n);if(Number.isNaN(r))return;let o=Math.max(0,Math.floor((r-e)/1e3));t.textContent=`${X("resetsIn")} ${Qf(o)}`})}async function gz(){let e=new Ea({name:"ANTIGRAVITY QUOTA RADAR",version:"1.0.0"},{});e.ontoolresult=i=>{i&&i.structuredContent&&qn(i.structuredContent)},e.onhostcontextchanged=i=>{i&&i.theme&&ju(i.theme),i&&i.styles&&i.styles.variables&&Du(i.styles.variables)},await e.connect();let t=e.getHostContext();t&&t.theme&&ju(t.theme),t&&t.styles&&t.styles.variables&&Du(t.styles.variables);async function n(){try{let i=await e.callServerTool({name:"get_quota_status",arguments:{}});i&&i.structuredContent&&qn(i.structuredContent)}catch(i){qn({error:String(i)})}}async function r(){try{let i=await e.callServerTool({name:"reset_quota_baseline",arguments:{}});i&&i.structuredContent&&qn(i.structuredContent)}catch(i){qn({error:String(i)})}}async function o(){let i=document.getElementById("est-input").value||"",c=parseInt(document.getElementById("est-agents").value,10)||1,l=parseInt(document.getElementById("est-turns").value,10)||4,m=document.getElementById("est-result");try{let d=await e.callServerTool({name:"estimate_task_tokens",arguments:{text:i,subagents:c,turns:l}}),h=d&&d.structuredContent;if(!h)return;m.style.display="block",m.innerHTML=`
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
           <span>Input: <strong>${h.estimated_input_tokens.toLocaleString()}</strong> tok | Total (${h.subagents}x${h.assumed_turns}): <strong>${h.estimated_total_tokens.toLocaleString()}</strong> tok</span>
           <span class="badge ${h.weight_tier}">${h.weight_tier}</span>

@@ -1,0 +1,15 @@
+{"session_id": "sess-auth-refactor", "ts": 1766050000, "type": "read", "path": "package-lock.json", "lines": 8400, "size_bytes": 260000, "tokens": 65000, "context_tokens": 70000}
+{"session_id": "sess-auth-refactor", "ts": 1766050040, "type": "read", "path": "src/auth/middleware.py", "start_line": 1, "end_line": 180, "lines": 180, "size_bytes": 6400, "tokens": 1600, "context_tokens": 75000}
+{"session_id": "sess-auth-refactor", "ts": 1766050090, "type": "read", "path": "src/auth/middleware.py", "start_line": 20, "end_line": 90, "lines": 180, "size_bytes": 6400, "tokens": 1200, "context_tokens": 82000}
+{"session_id": "sess-auth-refactor", "ts": 1766050120, "type": "search", "query": "verify_jwt", "tokens": 900, "context_tokens": 85000}
+{"session_id": "sess-auth-refactor", "ts": 1766050170, "type": "search", "query": "verify_jwt", "tokens": 900, "context_tokens": 87000}
+{"session_id": "sess-auth-refactor", "ts": 1766050560, "type": "turn", "tokens": 92000, "context_tokens": 92000}
+{"session_id": "sess-ui-bundle", "ts": 1766054000, "type": "read", "path": "dist/app.min.js", "lines": 3, "size_bytes": 180000, "tokens": 45000, "context_tokens": 52000}
+{"session_id": "sess-ui-bundle", "ts": 1766054060, "type": "read", "path": "src/components/Panel.tsx", "start_line": 1, "end_line": 420, "lines": 420, "size_bytes": 19200, "tokens": 4800, "context_tokens": 86000}
+{"session_id": "sess-ui-bundle", "ts": 1766054450, "type": "turn", "tokens": 91000, "context_tokens": 91000}
+{"session_id": "sess-ui-bundle", "ts": 1766054510, "type": "turn", "tokens": 3400, "context_tokens": 94400}
+{"session_id": "sess-db-migration", "ts": 1766060000, "type": "read", "path": "logs/production.log", "lines": 1200, "size_bytes": 96000, "tokens": 24000, "context_tokens": 84000}
+{"session_id": "sess-db-migration", "ts": 1766060080, "type": "read", "path": "migrations/004_users.sql", "start_line": 1, "end_line": 95, "lines": 95, "size_bytes": 3600, "tokens": 900, "context_tokens": 85000}
+{"session_id": "sess-db-migration", "ts": 1766060500, "type": "turn", "tokens": 88000, "context_tokens": 88000}
+{"session_id": "sess-clean-fix", "ts": 1766065000, "type": "read", "path": "src/utils/date.py", "start_line": 1, "end_line": 60, "lines": 60, "size_bytes": 2000, "tokens": 500, "context_tokens": 12000}
+{"session_id": "sess-clean-fix", "ts": 1766065060, "type": "turn", "tokens": 1400, "context_tokens": 13400}

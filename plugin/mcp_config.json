@@ -1,8 +1,11 @@
 {
   "mcpServers": {
-    "quota_guard": {
+    "quota_radar": {
       "command": "python",
-      "args": ["${PLUGIN_ROOT}/bin/mcp_server.py", "--data-dir", "${PLUGIN_DATA}"]
+      "args": ["${PLUGIN_ROOT}/bin/mcp_server.py"],
+      "env": {
+        "PYTHONUNBUFFERED": "1"
+      }
     }
   }
 }

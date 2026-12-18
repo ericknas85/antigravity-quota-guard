@@ -1,187 +1,107 @@
-# Antigravity Quota Guard
+# Antigravity Quota Radar
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-22d3ee.svg)](LICENSE)
 [![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-34d399.svg)](https://www.python.org/)
-[![Zero Dependencies](https://img.shields.io/badge/Runtime_Dependencies-Zero-34d399.svg)](#quick-start)
-[![MCP App Ready](https://img.shields.io/badge/Antigravity_Plugin-Native_Side_Pane-22d3ee.svg)](#install-as-a-native-antigravity-plugin-recommended)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-34d399.svg)](#quick-start)
+[![Tests](https://img.shields.io/badge/Tests-17%20passing-34d399.svg)](tests/)
+[![MCP App Ready](https://img.shields.io/badge/Antigravity_Plugin-Native_Side_Pane-22d3ee.svg)](#one-command-install--doctor)
 [![CI Matrix](https://img.shields.io/badge/CI-Ubuntu_%7C_Windows_%7C_macOS-34d399.svg)](.github/workflows/validate.yml)
 
-**[Read in Portuguese / Ler em Portugues (PT-BR)](README.pt-BR.md)**
+**[Ler em Portugues (PT-BR)](README.pt-BR.md)**
 
-Real-time **5-hour and weekly quota monitor, burn-rate sparkline HUD, ETA-to-zero forecaster, pre-flight token estimator, and native Antigravity side-pane Plugin (MCP App)** for **Google Antigravity** agents.
+> **Renamed from `antigravity-quota-guard` to `antigravity-quota-radar` in v2.0** to avoid name collision with `Yaraill/antigravity-quota-guard` and clearly separate our control-panel approach from hook pipelines. Existing GitHub links redirect automatically.
 
-Built 100% on top of the official `agy usage --json` CLI with **zero external Python runtime dependencies**.
+## See it, prevent it, prove it.
+
+The local-first **quota control panel** for **Google Antigravity** (native side-pane MCP App + Web HUD + CLI), built 100% on the official `agy usage --json` command with **zero external Python dependencies**.
+
+- **See it:** live 5-hour and weekly quota windows in local timezone, burn rate (`%/h`), SVG sparklines, ETA to 0%, and prompt-cache TTL idle state.
+- **Prevent it:** pre-flight junk-read guard (lockfiles, minified bundles, logs, large files >250 lines or >16 KB) with 1-click copy instructions, 4-minute cache TTL warning (cold restart vs `/compact`), mid-session prefix-edit guard, and repeat read/search detector. **Warn first, never block by default. Zero keep-alive pings.**
+- **Prove it:** local weekly quota autopsy report (Markdown/CSV export) and a runnable per-layer benchmark separating the effect of each guard honestly.
 
 <p align="center">
-  <img src="assets/hud-preview.png" alt="Antigravity Quota Guard Live HUD Preview" width="760" />
+  <img src="assets/hud-preview.png" alt="Antigravity Quota Radar v2.0 HUD with live Cache TTL warning" width="760" />
 </p>
 
-<details>
-<summary>View compact 380px side-pane / sidebar mode</summary>
-<p align="center">
-  <img src="assets/hud-sidebar.png" alt="Antigravity Quota Guard Compact Sidebar Mode" width="360" />
-</p>
-</details>
+---
+
+## Honest Per-Layer Benchmark (2026-12-18)
+
+Reproduced locally with zero dependencies via `python scripts/benchmark.py` against [tests/fixtures/sample_sessions.jsonl](tests/fixtures/sample_sessions.jsonl) (4 sessions, 15 events). Run it on your own local session logs with `python scripts/benchmark.py --sessions path/to/logs.jsonl`.
+
+| Layer | Raw Uncached Tokens | Saved vs Baseline | Est. 5h Window Impact *(estimate)* |
+| :--- | ---: | ---: | ---: |
+| `baseline` | 420,600 | -0 (0.0%) | 28.04% *(est.)* |
+| `junk_read_guard_only` | 302,620 | -117,980 (28.1%) | 20.17% *(est.)* |
+| `cache_warning_only` | 209,220 | -211,380 (50.3%) | 13.95% *(est.)* |
+| `all_guards` | 89,140 | -331,460 (78.8%) | 5.94% *(est.)* |
+
+**Honest caveats:**
+- Raw uncached tokens are measured directly from the session event log.
+- 5h window percentages are labeled **estimates** based on a 1.5M-token reference window.
+- Because Quota Radar is **warn-first (never blocking by default)**, real-world savings depend on acting on the warnings (using outline/range reads and running `/compact` before a cold restart).
 
 ---
 
-## Why This Exists
+## Design Principles
 
-Running parallel subagents, deep codebase audits, or autonomous loops in Antigravity can exhaust a 5-hour or weekly quota window silently until your workflow halts mid-execution.
-
-**Antigravity Quota Guard** solves this across four integrated layers:
-
-1. **Native Antigravity Plugin + Side-Pane MCP App (`plugin/`)**: Opens directly inside Antigravity's native side pane (`+` menu -> **Quota Guard**) or full-page sidebar using a zero-dependency Python MCP server and the official `@modelcontextprotocol/ext-apps` SDK.
-2. **Pre-Flight Agent Skill + Guardrail Rules (`SKILL.md` + `AGENTS.md`)**: Teaches your agent to check quota before spawning parallel subagents, warn on `YELLOW`/`RED` thresholds, and suggest `/compact` or switching model groups.
-3. **Burn-Rate Sparklines, ETA-to-Zero & Token Estimator (`check_quota.py`)**: Tracks rolling JSONL history, computes burn rate (`%/h`) and estimated time until `0%`, measures exact per-task delta (`--save` / `--diff`), and estimates pre-flight token load (`--estimate`).
-4. **Standalone Live Web HUD (`quota_dashboard.py`)**: Local dark-mode dashboard (`http://127.0.0.1:8787`) with live SVG sparklines, reset countdowns, pre-flight token calculator, optional Web Audio alert on `YELLOW`/`RED`, EN/PT-BR toggle, and `340px` sidebar layout.
-
-```mermaid
-flowchart LR
-    A[Official agy CLI<br/>agy usage --json] --> B[check_quota.py<br/>Thresholds + History + Burn Rate + Token Estimator]
-    B --> C[Native Antigravity Plugin<br/>mcp_server.py + Side-Pane MCP App]
-    B --> D[Agent Skill & Rules<br/>Pre-flight guardrails]
-    B --> E[quota_dashboard.py<br/>Standalone HUD at 127.0.0.1:8787]
-```
+- **Zero dependencies:** Python 3.8+ standard library + plain HTML/JS. No `pip install`, no cloud sync, no telemetry.
+- **Fail-open always:** a guard or parser error never blocks your work.
+- **Warn first, block never by default:** no intrusive wrappers or forced blocks.
+- **No keep-alive pings:** cache protection means warning before TTL lapse and shrinking cold misses, never gaming the server with fake requests.
+- **Credit to prior art:** read limits, cache-TTL awareness, and quota autopsies are well-known community ideas (including `zackruce/antigravity-token-guard` and `Yaraill/antigravity-quota-guard`). Our layer focuses on **prediction + native side-pane panel + transparent per-layer proof**.
 
 ---
 
-## Before vs. After
-
-| Capability | Default `agy usage` | Antigravity Quota Guard |
-| :--- | :--- | :--- |
-| Reset timestamps | Raw UTC JSON | Local timezone + live 1s countdown |
-| Native side-pane HUD | Not available | Built-in Antigravity Plugin (MCP App) + Web HUD |
-| Per-task burn rate | Manual math | `--save` / `--diff` + similar runs left |
-| Trend & ETA to 0% | None | Rolling JSONL history + SVG sparkline + `%/h` ETA |
-| Pre-flight token weight | None | `--estimate` for prompts, files, and subagent fan-outs |
-| Proactive agent guardrails | None | Validated `SKILL.md` + `AGENTS.md` + `--strict` exit codes |
-
----
-
-## Prerequisites
-
-1. **Python 3.8+** installed (zero `pip install` needed).
-2. **Official Antigravity CLI (`agy`)** installed and authenticated:
-   ```bash
-   agy login
-   agy usage --json
-   ```
-
----
-
-## Quick Start
-
-### Option 1: Install as a Native Antigravity Plugin (Recommended)
-
-Gives you the **native Side-Pane HUD (`+` -> Quota Guard)**, MCP tools (`open_quota_hud`, `get_quota_status`, `reset_quota_baseline`, `estimate_task_tokens`), global skill, and pre-flight guardrail rule in one unit.
+## One-Command Install & Doctor
 
 ```bash
-git clone https://github.com/ericknas85/antigravity-quota-guard.git
-cd antigravity-quota-guard
+git clone https://github.com/ericknas85/antigravity-quota-radar.git
+cd antigravity-quota-radar
 ```
 
-- **Windows (PowerShell)**:
+- **Windows (PowerShell):**
   ```powershell
-  Copy-Item -Recurse -Force "plugin" "$env:USERPROFILE\.gemini\config\plugins\antigravity-quota-guard"
+  .\install.ps1
   ```
-- **macOS / Linux**:
+- **macOS / Linux:**
   ```bash
-  cp -r plugin ~/.gemini/config/plugins/antigravity-quota-guard
+  chmod +x install.sh && ./install.sh
   ```
 
-Open **Customizations / Plugins** in Antigravity to enable `antigravity-quota-guard`, then click **`+` -> Quota Guard** in the side pane or ask your agent: *"Open the Quota Guard HUD."*
+Both installers automatically back up any previous config, install the native plugin + global skill, and run `doctor.py` to verify Python, `agy` CLI, live `agy usage --json`, plugin registration, and cache permissions. To uninstall and restore backups: `.\install.ps1 -Uninstall` or `./install.sh --uninstall`.
 
 ---
 
-### Option 2: Run the Standalone CLI & Web HUD (No Plugin Needed)
+## Quick Start (CLI & Web HUD)
 
 ```bash
-# 1. Instant quota check with local reset countdown & burn rate
-python skills/antigravity-quota-guard/scripts/check_quota.py
+# 1. Live quota + save session baseline
+python skills/antigravity-quota-radar/scripts/check_quota.py --save
 
-# 2. Measure exact burn rate of a heavy task
-python skills/antigravity-quota-guard/scripts/check_quota.py --save
-# ... run your agent workflow ...
-python skills/antigravity-quota-guard/scripts/check_quota.py --diff
+# 2. Launch v2.0 Live HUD (See It + Junk-Read Guard + Cache TTL Radar)
+python skills/antigravity-quota-radar/scripts/quota_dashboard.py --port 8787
 
-# 3. Estimate pre-flight token load for a folder or prompt
-python skills/antigravity-quota-guard/scripts/check_quota.py --estimate ./src --subagents 4 --turns 6
-python skills/antigravity-quota-guard/scripts/check_quota.py --estimate-text "Audit all API endpoints" --subagents 2
+# 3. Run installation & environment doctor
+python skills/antigravity-quota-radar/scripts/doctor.py
 
-# 4. Automation / CI strict exit codes (2 = RED, 3 = EXHAUSTED)
-python skills/antigravity-quota-guard/scripts/check_quota.py --json
-python skills/antigravity-quota-guard/scripts/check_quota.py --strict
+# 4. Run honest per-layer benchmark on sample or your own logs
+python scripts/benchmark.py
 
-# 5. Launch the live dark-mode web HUD (auto-refreshes, SVG sparklines, audio alerts)
-python skills/antigravity-quota-guard/scripts/quota_dashboard.py --port 8787
+# 5. Opt-in bounded command output helper (preserves exit code, saves full local log)
+python skills/antigravity-quota-radar/scripts/bounded_run.py -- python -m unittest discover -s tests -v
 ```
 
 ---
 
-### Option 3: Install as a Standalone Global Skill
+## Test Suite (Zero Dependencies)
 
-- **Windows (PowerShell)**:
-  ```powershell
-  Copy-Item -Recurse -Force "skills\antigravity-quota-guard" "$env:USERPROFILE\.gemini\config\skills\antigravity-quota-guard"
-  ```
-- **macOS / Linux**:
-  ```bash
-  cp -r skills/antigravity-quota-guard ~/.gemini/config/skills/antigravity-quota-guard
-  ```
-
----
-
-## Automated Tests
-
-All unit, HTTP dashboard, MCP JSON-RPC 2.0 protocol, and manifest hygiene tests run with zero external dependencies:
+One command runs all **17 unit and integration tests** covering core quota math, junk-read detection, cache TTL transitions, prefix-edit warnings, repeat detection, weekly autopsy MD/CSV export, per-layer benchmark isolation, bounded command runner, doctor checks, HTTP dashboard endpoints, and MCP JSON-RPC 2.0 contracts:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-GitHub Actions automatically validates the full suite on **Ubuntu, Windows, and macOS**.
-
----
-
-## Repository Structure
-
-```text
-antigravity-quota-guard/
-├── .github/workflows/validate.yml
-├── plugin/                                # Ready-to-install native Antigravity Plugin
-│   ├── plugin.json
-│   ├── mcp_config.json
-│   ├── assets/logo.svg
-│   ├── bin/mcp_server.py                  # Zero-dependency Python MCP stdio server
-│   ├── rules/AGENTS.md
-│   ├── skills/antigravity-quota-guard/
-│   └── ui/hud.html                        # Self-contained MCP App HUD (official SDK)
-├── skills/
-│   └── antigravity-quota-guard/
-│       ├── SKILL.md                       # Validated Agent Skill
-│       └── scripts/
-│           ├── check_quota.py             # Core engine, CLI, history & token estimator
-│           └── quota_dashboard.py         # Standalone live web HUD server
-├── tests/
-│   └── test_quota_guard.py                # Unit + HTTP + MCP integration tests
-├── CONTRIBUTING.md
-├── LICENSE
-├── README.md
-└── README.pt-BR.md
-```
-
----
-
-## More Open-Source Repositories by Erick Nascimento
-
-- [ops-agent-skills](https://github.com/ericknas85/ops-agent-skills) - 6 battle-tested Agent Skills for Operations, RevOps, Process Architecture, ROI, SOPs, and LGPD.
-- [whatsapp-ai-ops-skills](https://github.com/ericknas85/whatsapp-ai-ops-skills) - 6 production Agent Skills for WhatsApp AI Operations (stateful flows, anti-ban, anti-hallucination, LGPD, no-show reduction, stack TCO).
-- [shopify-ai-ops-skills](https://github.com/ericknas85/shopify-ai-ops-skills) - 6 Agent Skills for D2C Shopify AI Operations (catalog GraphQL pipeline, CRO, SEO/GEO, metafields, unit economics, WhatsApp recovery).
-- [open-youtube-factory](https://github.com/ericknas85/open-youtube-factory) - End-to-end automated YouTube production pipeline and Agent Skill.
-
----
-
 ## License
 
-MIT License. See [LICENSE](LICENSE) for details.
+MIT License. See [LICENSE](LICENSE).

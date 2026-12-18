@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Automated test suite for Antigravity Quota Guard.
 
@@ -28,7 +28,7 @@ from unittest import mock
 from urllib.request import Request, urlopen
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SCRIPTS_DIR = REPO_ROOT / "skills" / "antigravity-quota-guard" / "scripts"
+SCRIPTS_DIR = REPO_ROOT / "skills" / "antigravity-quota-radar" / "scripts"
 PLUGIN_BIN_DIR = REPO_ROOT / "plugin" / "bin"
 
 sys.path.insert(0, str(SCRIPTS_DIR))
@@ -193,7 +193,7 @@ class TestDashboardServer(unittest.TestCase):
 
                     with urlopen(f"http://127.0.0.1:{port}/") as r:
                         html = r.read().decode("utf-8")
-                        self.assertIn("ANTIGRAVITY QUOTA GUARD", html)
+                        self.assertIn("ANTIGRAVITY QUOTA RADAR", html)
 
                     with urlopen(f"http://127.0.0.1:{port}/api/quota") as r:
                         data = json.loads(r.read().decode("utf-8"))
@@ -222,17 +222,17 @@ class TestMcpServerAndPlugin(unittest.TestCase):
             srv = mcp_server.QuotaMcpServer(data_dir=Path(tmp))
 
             init_resp = srv.handle_request({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
-            self.assertEqual(init_resp["result"]["serverInfo"]["name"], "antigravity-quota-guard")
+            self.assertEqual(init_resp["result"]["serverInfo"]["name"], "antigravity-quota-radar")
             self.assertIn("resources", init_resp["result"]["capabilities"])
 
             tools_resp = srv.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
             tool_names = [t["name"] for t in tools_resp["result"]["tools"]]
-            self.assertIn("open_quota_hud", tool_names)
+            self.assertIn("open_quota_radar", tool_names)
             self.assertIn("get_quota_status", tool_names)
             self.assertIn("estimate_task_tokens", tool_names)
 
-            hud_tool = next(t for t in tools_resp["result"]["tools"] if t["name"] == "open_quota_hud")
-            self.assertEqual(hud_tool["_meta"]["ui"]["resourceUri"], "ui://quota-guard/hud.html")
+            hud_tool = next(t for t in tools_resp["result"]["tools"] if t["name"] == "open_quota_radar")
+            self.assertEqual(hud_tool["_meta"]["ui"]["resourceUri"], "ui://quota-radar/hud.html")
             ep_types = [e["type"] for e in hud_tool["_meta"]["com.google.antigravity/ui"]["entrypoints"]]
             self.assertIn("aux_pane", ep_types)
             self.assertIn("global", ep_types)
@@ -241,15 +241,15 @@ class TestMcpServerAndPlugin(unittest.TestCase):
             self.assertEqual(res_list["result"]["resources"][0]["mimeType"], "text/html;profile=mcp-app")
 
             res_read = srv.handle_request(
-                {"jsonrpc": "2.0", "id": 4, "method": "resources/read", "params": {"uri": "ui://quota-guard/hud.html"}}
+                {"jsonrpc": "2.0", "id": 4, "method": "resources/read", "params": {"uri": "ui://quota-radar/hud.html"}}
             )
             html = res_read["result"]["contents"][0]["text"]
-            self.assertIn("ANTIGRAVITY QUOTA GUARD", html)
+            self.assertIn("ANTIGRAVITY QUOTA RADAR", html)
             self.assertGreater(len(html), 5000)
 
             with mock.patch.object(check_quota, "fetch_raw_usage", return_value=sample_raw_usage()):
                 call_resp = srv.handle_request(
-                    {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "open_quota_hud", "arguments": {}}}
+                    {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "open_quota_radar", "arguments": {}}}
                 )
                 self.assertIn("structuredContent", call_resp["result"])
                 self.assertEqual(len(call_resp["result"]["structuredContent"]["groups"]), 2)
@@ -269,16 +269,16 @@ class TestMcpServerAndPlugin(unittest.TestCase):
 
     def test_repo_hygiene_and_manifests(self) -> None:
         plugin_json = json.loads((REPO_ROOT / "plugin" / "plugin.json").read_text(encoding="utf-8"))
-        self.assertEqual(plugin_json["name"], "antigravity-quota-guard")
+        self.assertEqual(plugin_json["name"], "antigravity-quota-radar")
 
         mcp_cfg = json.loads((REPO_ROOT / "plugin" / "mcp_config.json").read_text(encoding="utf-8"))
-        self.assertIn("quota_guard", mcp_cfg["mcpServers"])
+        self.assertIn("quota_radar", mcp_cfg["mcpServers"])
 
-        skill_text = (REPO_ROOT / "skills" / "antigravity-quota-guard" / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("name: antigravity-quota-guard", skill_text)
+        skill_text = (REPO_ROOT / "skills" / "antigravity-quota-radar" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("name: antigravity-quota-radar", skill_text)
         self.assertIn("## Definition of Done", skill_text)
 
-        for md_rel in ("README.md", "README.pt-BR.md", "CONTRIBUTING.md", "skills/antigravity-quota-guard/SKILL.md"):
+        for md_rel in ("README.md", "README.pt-BR.md", "CONTRIBUTING.md", "skills/antigravity-quota-radar/SKILL.md"):
             content = (REPO_ROOT / md_rel).read_text(encoding="utf-8")
             self.assertNotIn("\u2014", content, f"Em-dash found in {md_rel}")
             self.assertNotIn("\u2013", content, f"En-dash found in {md_rel}")

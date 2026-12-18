@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Antigravity Quota Guard - Core Engine, CLI Checker, Burn-Rate & Token Estimator.
+Antigravity Quota Radar - Core Engine, CLI Checker, Burn-Rate & Token Estimator.
 
 Reads official Antigravity usage limits via `agy usage --json`, converts UTC
 reset timestamps into local time + human countdown, applies traffic-light
@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 
-CACHE_DIR = Path.home() / ".cache" / "antigravity-quota-guard"
+CACHE_DIR = Path.home() / ".cache" / "antigravity-quota-radar"
 SNAPSHOT_FILE = CACHE_DIR / "last_snapshot.json"
 HISTORY_FILE = CACHE_DIR / "history.jsonl"
 

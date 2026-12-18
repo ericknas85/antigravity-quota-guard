@@ -1,6 +1,6 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
-Antigravity Quota Guard - Live Local HUD Dashboard (Pro Edition).
+ANTIGRAVITY QUOTA RADAR - Live Local HUD Dashboard (Pro Edition).
 
 Serves a lightweight, zero-dependency dark-mode HUD web dashboard at
 http://127.0.0.1:8787 that polls the official `agy usage --json` CLI,
@@ -28,6 +28,8 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import check_quota  # noqa: E402
+import prevention  # noqa: E402
+import autopsy  # noqa: E402
 
 
 class QuotaState:
@@ -82,7 +84,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Antigravity Quota Guard | Live HUD</title>
+  <title>Antigravity Quota Radar | Live HUD (See It, Prevent It, Prove It)</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -375,7 +377,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       <div class="brand">
         <span id="overall-dot" class="pulse-dot"></span>
         <div>
-          <div class="brand-title">ANTIGRAVITY QUOTA GUARD</div>
+          <div class="brand-title">ANTIGRAVITY QUOTA RADAR</div>
           <div id="last-sync" class="brand-sub">Syncing...</div>
         </div>
       </div>
@@ -428,7 +430,27 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
           <button id="btn-estimate" class="primary" type="button">Estimar Peso</button>
         </div>
         <div id="est-result" class="est-result"></div>
+        <div class="est-row" style="margin-top:8px;">
+          <input id="scan-path" type="text" placeholder="Pasta ou arquivo local para Junk-Read Guard (ex: ./src)" style="flex:1; min-width:180px;" />
+          <button id="btn-scan" type="button">Scan Junk Reads</button>
+        </div>
+        <div id="scan-result" class="est-result"></div>
       </div>
+    </section>
+
+    <section class="card" id="cache-card">
+      <div class="card-header">
+        <div class="card-title">Cache TTL &amp; Idle Radar (No Keep-Alive)</div>
+        <span id="cache-badge" class="badge green">WARM</span>
+      </div>
+      <div class="est-row" style="margin-bottom:8px;">
+        <label class="brand-sub" for="cache-ctx">Contexto (tok):</label>
+        <input id="cache-ctx" type="number" min="0" step="10000" value="95000" style="width:92px;" />
+        <label class="brand-sub" for="cache-idle">Idle (s):</label>
+        <input id="cache-idle" type="number" min="0" step="30" value="250" style="width:72px;" />
+        <button id="btn-cache-check" type="button">Check TTL</button>
+      </div>
+      <div id="cache-msg" class="brand-sub"></div>
     </section>
 
     <section class="card">
@@ -727,9 +749,65 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       pollTimer = setInterval(fetchQuota, ms);
     }
 
+    async function runJunkScan() {
+      const box = document.getElementById("scan-result");
+      const target = document.getElementById("scan-path").value.trim();
+      if (!target) {
+        box.style.display = "none";
+        return;
+      }
+      try {
+        const res = await fetch("/api/scan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ paths: [target] })
+        });
+        const data = await res.json();
+        box.style.display = "block";
+        if (!data.flagged || data.flagged.length === 0) {
+          box.innerHTML = `<div style="color:var(--green)">0 junk reads flagged across ${data.scanned_files} file(s).</div>`;
+          return;
+        }
+        const rows = data.flagged.slice(0, 6).map((f, idx) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);">
+            <div>
+              <div><strong>${f.name}</strong> (${f.estimated_tokens.toLocaleString()} tok) <span style="color:var(--yellow)">[${f.reasons.join(", ")}]</span></div>
+              <div style="color:var(--muted);font-size:11px;">${f.alternative}</div>
+            </div>
+            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(${JSON.stringify(f.copy_instruction)})">Copy</button>
+          </div>`).join("");
+        box.innerHTML = `<div style="margin-bottom:6px;color:var(--yellow)"><strong>${data.flagged_count} flagged</strong> (~${data.flagged_tokens.toLocaleString()} tok)</div>${rows}`;
+      } catch (err) {
+        box.style.display = "block";
+        box.textContent = "Scan error: " + String(err);
+      }
+    }
+
+    async function runCacheCheck() {
+      const ctx = parseInt(document.getElementById("cache-ctx").value, 10) || 0;
+      const idle = parseFloat(document.getElementById("cache-idle").value) || 0;
+      try {
+        const res = await fetch("/api/cache-state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ context_tokens: ctx, idle_seconds: idle })
+        });
+        const d = await res.json();
+        const badge = document.getElementById("cache-badge");
+        badge.textContent = d.state;
+        badge.className = "badge " + (d.state === "WARM" ? "green" : (d.state === "EXPIRING" ? "yellow" : "red"));
+        document.getElementById("cache-msg").textContent = d.message;
+      } catch (err) {
+        document.getElementById("cache-msg").textContent = "Cache check error: " + String(err);
+      }
+    }
+
     document.getElementById("btn-refresh").addEventListener("click", fetchQuota);
     document.getElementById("btn-reset").addEventListener("click", resetBaseline);
     document.getElementById("btn-estimate").addEventListener("click", runEstimate);
+    document.getElementById("btn-scan").addEventListener("click", runJunkScan);
+    document.getElementById("btn-cache-check").addEventListener("click", runCacheCheck);
+    runCacheCheck();
     document.getElementById("poll-interval").addEventListener("change", schedulePoll);
     document.getElementById("btn-lang").addEventListener("click", () => {
       lang = lang === "pt" ? "en" : "pt";
@@ -803,6 +881,48 @@ def make_handler(state: QuotaState):
                     turns=int(data.get("turns", 4) or 4),
                 )
                 self._send_json(est)
+            elif self.path == "/api/scan":
+                length = int(self.headers.get("Content-Length", "0") or 0)
+                raw_body = self.rfile.read(length) if length > 0 else b"{}"
+                try:
+                    data = json.loads(raw_body.decode("utf-8") or "{}")
+                except json.JSONDecodeError:
+                    self._send_json({"error": "Invalid JSON body"}, code=400)
+                    return
+                res = prevention.scan_context_paths(data.get("paths") or [])
+                self._send_json(res)
+            elif self.path == "/api/cache-state":
+                length = int(self.headers.get("Content-Length", "0") or 0)
+                raw_body = self.rfile.read(length) if length > 0 else b"{}"
+                try:
+                    data = json.loads(raw_body.decode("utf-8") or "{}")
+                except json.JSONDecodeError:
+                    self._send_json({"error": "Invalid JSON body"}, code=400)
+                    return
+                import time as _time
+                now = _time.time()
+                idle = float(data.get("idle_seconds", 0.0) or 0.0)
+                ctx = int(data.get("context_tokens", 0) or 0)
+                res = prevention.evaluate_cache_state(now - idle, now, ctx)
+                self._send_json(res)
+            elif self.path == "/api/autopsy":
+                length = int(self.headers.get("Content-Length", "0") or 0)
+                raw_body = self.rfile.read(length) if length > 0 else b"{}"
+                try:
+                    data = json.loads(raw_body.decode("utf-8") or "{}")
+                except json.JSONDecodeError:
+                    self._send_json({"error": "Invalid JSON body"}, code=400)
+                    return
+                events = autopsy.load_session_events(str(data.get("sessions_path", "")))
+                rep = autopsy.build_autopsy_report(events)
+                self._send_json(
+                    {
+                        "report": rep,
+                        "benchmark": autopsy.run_layer_benchmark(events),
+                        "markdown": autopsy.export_autopsy_markdown(rep),
+                        "csv": autopsy.export_autopsy_csv(rep),
+                    }
+                )
             else:
                 self.send_error(HTTPStatus.NOT_FOUND, "Not Found")
 
@@ -814,7 +934,7 @@ def make_handler(state: QuotaState):
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Start the local Antigravity Quota Guard live HUD dashboard."
+        description="Start the local ANTIGRAVITY QUOTA RADAR live HUD dashboard."
     )
     parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1).")
     parser.add_argument("--port", type=int, default=8787, help="Bind port (default: 8787).")
@@ -828,7 +948,7 @@ def main() -> int:
     state = QuotaState(agy_bin=args.agy_bin)
     server = ThreadingHTTPServer((args.host, args.port), make_handler(state))
     url = f"http://{args.host}:{args.port}"
-    print(f"Antigravity Quota Guard HUD running at {url}")
+    print(f"ANTIGRAVITY QUOTA RADAR HUD running at {url}")
     print("Tip: Snap this window beside Antigravity (340px+ sidebar mode supported).")
     print("Press Ctrl+C to stop.")
 
@@ -838,7 +958,7 @@ def main() -> int:
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nShutting down Antigravity Quota Guard HUD.")
+        print("\nShutting down ANTIGRAVITY QUOTA RADAR HUD.")
     finally:
         server.server_close()
     return 0

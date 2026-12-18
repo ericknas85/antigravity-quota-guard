@@ -1,8 +1,29 @@
 {
-  "name": "antigravity-quota-guard",
-  "version": "1.0.0",
-  "description": "Real-time 5-hour and weekly quota monitor, burn-rate sparkline HUD, and pre-flight token estimator for Google Antigravity powered by official `agy usage --json`.",
-  "author": "Erick Nascimento",
-  "homepage": "https://github.com/ericknas85/antigravity-quota-guard",
-  "logo": "assets/logo.svg"
+  "name": "antigravity-quota-radar",
+  "displayName": "Antigravity Quota Radar",
+  "version": "2.0.0",
+  "description": "See it, prevent it, prove it: live 5h/weekly quota HUD, junk-read and cache TTL prevention, weekly autopsy, honest per-layer benchmark, and native Antigravity side-pane MCP App.",
+  "author": {
+    "name": "Erick Nascimento",
+    "url": "https://github.com/ericknas85/antigravity-quota-radar"
+  },
+  "homepage": "https://github.com/ericknas85/antigravity-quota-radar",
+  "repository": "https://github.com/ericknas85/antigravity-quota-radar",
+  "license": "MIT",
+  "keywords": [
+    "antigravity",
+    "quota",
+    "radar",
+    "tokens",
+    "cache-ttl",
+    "burn-rate",
+    "hud",
+    "mcp-app",
+    "benchmark"
+  ],
+  "logo": "assets/logo.svg",
+  "mcpServers": "./mcp_config.json",
+  "skills": [
+    "./skills/antigravity-quota-radar"
+  ]
 }

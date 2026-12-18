@@ -1,33 +1,41 @@
-name: Test & Validate
+name: Validate Antigravity Quota Radar
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   pull_request:
-    branches: [main]
 
 jobs:
-  test:
+  validate:
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.11"]
+
     runs-on: ${{ matrix.os }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Compile all Python modules
+      - name: Syntax check all Python scripts
         run: |
-          python -m py_compile skills/antigravity-quota-guard/scripts/check_quota.py
-          python -m py_compile skills/antigravity-quota-guard/scripts/quota_dashboard.py
+          python -m py_compile skills/antigravity-quota-radar/scripts/check_quota.py
+          python -m py_compile skills/antigravity-quota-radar/scripts/prevention.py
+          python -m py_compile skills/antigravity-quota-radar/scripts/autopsy.py
+          python -m py_compile skills/antigravity-quota-radar/scripts/doctor.py
+          python -m py_compile skills/antigravity-quota-radar/scripts/bounded_run.py
+          python -m py_compile skills/antigravity-quota-radar/scripts/quota_dashboard.py
           python -m py_compile plugin/bin/mcp_server.py
-          python -m py_compile tests/test_quota_guard.py
+          python -m py_compile scripts/benchmark.py
 
-      - name: Run full unit & integration test suite
+      - name: Run full zero-dependency unit and integration test suite
         run: python -m unittest discover -s tests -v
+
+      - name: Run honest per-layer benchmark smoke check
+        run: python scripts/benchmark.py
